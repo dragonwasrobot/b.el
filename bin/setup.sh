@@ -4,7 +4,7 @@
 
 EMACS="${EMACS:=emacs}"
 
-NEEDED_PACKAGES="etd dash"
+NEEDED_PACKAGES="buttercup dash"
 
 INIT_PACKAGE_EL="(progn \
   (require 'package) \
