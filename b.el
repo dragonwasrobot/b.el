@@ -124,15 +124,19 @@ if the length is not divisible by 8, i.e. \\='(0 1 1 0 1) becomes
          (dec (b-dec-truncate dec mem-bytes))
 
          (bin-list ((lambda () (let ((bin '()))
-                            (while (not (= dec 0))
-                              (setq bin (cons (if (= 1 (b-dec-and dec 1)) 1 0) bin))
-                              (setq dec (ash dec -1)))
-                            bin))))
+                                 (while (not (= dec 0))
+                                   (setq bin (cons (if (= 1 (b-dec-and dec 1)) 1 0) bin))
+                                   (setq dec (ash dec -1)))
+                                 bin))))
 
          (length-mod-8 (mod (length bin-list) 8)))
 
-    (if (> length-mod-8 0)
-        (append (make-list (- 8 length-mod-8) 0) bin-list)
+    (if (or (> length-mod-8 0) (null bin-list))
+        (append (make-list (if (> length-mod-8 0)
+                               (- 8 length-mod-8)
+                             8)
+                           0)
+                bin-list)
       bin-list)))
 
 (defun b-bin-to-dec (bin &optional bytes)
@@ -145,9 +149,9 @@ between \\='(0 0 0 0 0 0 0 0) and  \\='(1 1 1 1 1 1 1 1)."
 
   (let ((mem-bytes (if bytes bytes 1)))
     (--> bin
-       (-map #'number-to-string it)
-       (mapconcat 'identity it "")
-       (b-dec-truncate (string-to-number it 2) mem-bytes))))
+         (-map #'number-to-string it)
+         (mapconcat 'identity it "")
+         (b-dec-truncate (string-to-number it 2) mem-bytes))))
 
 ;;;; Hex <-> Bin
 
@@ -155,7 +159,7 @@ between \\='(0 0 0 0 0 0 0 0) and  \\='(1 1 1 1 1 1 1 1)."
   "Return the binary list representation of the hexadecimal HEX.
 
 The value of HEX gets truncated relative to the total BYTES of
-memory. The default value of BYTES is 1 and so DEC must be
+memory. The default value of BYTES is 1 and so HEX must be
 between 00 and FF.
 
 One or more zeroes are padded onto the left of the resulting list
@@ -179,8 +183,8 @@ length, i.e. 1 becomes 01."
   (declare (pure t) (side-effect-free t))
 
   (--> bin
-     (b-bin-to-dec it bytes)
-     (b-dec-to-hex it bytes)))
+       (b-bin-to-dec it bytes)
+       (b-dec-to-hex it bytes)))
 
 ;;;; Collections
 
@@ -262,9 +266,9 @@ Omitting BYTES defaults its value to 1 byte of memory."
   (declare (pure t) (side-effect-free t))
 
   (--> dec
-     (b-dec-to-bin it bytes)
-     (-map (lambda (bit) (if (= bit 1) 0 1)) it)
-     (b-bin-to-dec it bytes)))
+       (b-dec-to-bin it bytes)
+       (-map (lambda (bit) (if (= bit 1) 0 1)) it)
+       (b-bin-to-dec it bytes)))
 
 (defun b-hex-shl (hex n &optional bytes)
   "Shifts hexadecimal HEX N bits to the left, relative to total BYTES of memory.
@@ -273,9 +277,9 @@ Omitting BYTES defaults its value to 1 byte of memory."
   (declare (pure t) (side-effect-free t))
 
   (--> hex
-     (b-hex-to-dec it bytes)
-     (b-dec-shl it n bytes)
-     (b-dec-to-hex it bytes)))
+       (b-hex-to-dec it bytes)
+       (b-dec-shl it n bytes)
+       (b-dec-to-hex it bytes)))
 
 (defun b-hex-shr (hex n &optional bytes)
   "Shifts hexadecimal HEX N bits to the right, relative to total BYTES of memory.
@@ -284,27 +288,27 @@ Omitting BYTES defaults its value to 1 byte of memory."
   (declare (pure t) (side-effect-free t))
 
   (--> hex
-     (b-hex-to-dec it bytes)
-     (b-dec-shr it n bytes)
-     (b-dec-to-hex it bytes)))
+       (b-hex-to-dec it bytes)
+       (b-dec-shr it n bytes)
+       (b-dec-to-hex it bytes)))
 
 (defun b-hex-and (&rest hexs)
   "Logically ANDs each hexadecimal value of HEXS."
   (declare (pure t) (side-effect-free t))
 
   (--> hexs
-     (-map (lambda (hex) (b-hex-to-dec hex 4)) it)
-     (apply #'b-dec-and it)
-     ((lambda (dec) (b-dec-to-hex dec 4)) it)))
+       (-map (lambda (hex) (b-hex-to-dec hex 4)) it)
+       (apply #'b-dec-and it)
+       ((lambda (dec) (b-dec-to-hex dec 4)) it)))
 
 (defun b-hex-or (&rest hexs)
   "Logically ORs each hexadecimal value of HEXS."
   (declare (pure t) (side-effect-free t))
 
   (--> hexs
-     (-map (lambda (hex) (b-hex-to-dec hex 4)) it)
-     (apply #'b-dec-or it)
-     ((lambda (dec) (b-dec-to-hex dec 4)) it)))
+       (-map (lambda (hex) (b-hex-to-dec hex 4)) it)
+       (apply #'b-dec-or it)
+       ((lambda (dec) (b-dec-to-hex dec 4)) it)))
 
 (defun b-hex-xor (&rest hexs)
   "Logically XORs each hexadecimal value of HEXS."
@@ -320,9 +324,9 @@ Omitting BYTES defaults its value to 1 byte of memory."
   (declare (pure t) (side-effect-free t))
 
   (--> hex
-     (b-hex-to-dec it bytes)
-     (b-dec-not it bytes)
-     (b-dec-to-hex it bytes)))
+       (b-hex-to-dec it bytes)
+       (b-dec-not it bytes)
+       (b-dec-to-hex it bytes)))
 
 ;;; Byte parsing integers
 
@@ -356,7 +360,7 @@ accordingly if less than BYTES in length."
 
     (if (and signed (> unsigned-dec (- (/ bytes-max-value 2) 1)))
         (+ (- bytes-max-value) unsigned-dec)
-        unsigned-dec)))
+      unsigned-dec)))
 
 (defun b-dec-parse-big-endian (decs &optional bytes signed)
   "Parse a list of decimals DECS as an optionally SIGNED big endian integer.
@@ -379,11 +383,13 @@ accordingly if less than BYTES in length."
 ;;; Byte parsing floats
 
 (defun b-dec-parse-32bit-float (decs)
- "Parse DECS into a 32-bit floating point according to the IEEE 754 specification.
+  "Parse DECS into a 32-bit floating point according to the IEEE 754 specification.
 
 DECS should be a list of 4 bytes, formatted according to the
 https://en.wikipedia.org/wiki/Single-precision_floating-point_format,
 where the first bit of the first byte should be the sign bit."
+  (declare (pure t) (side-effect-free t))
+
   (let* ((byte0 (b-dec-to-bin (nth 0 decs)))
          (byte1 (b-dec-to-bin (nth 1 decs)))
          (byte2 (b-dec-to-bin (nth 2 decs)))
@@ -402,6 +408,8 @@ where the first bit of the first byte should be the sign bit."
     (cond
      ((and (eq exponent 255) (= fraction 0)) (* (expt -1 sign) 1.0e+INF))
      ((and (eq exponent 255) (> fraction 0)) (* (expt -1 sign) 0.0e+NaN))
+     ((and (eq exponent 0) (= fraction 0)) (* (expt -1 sign) 0.0))
+     ((eq exponent 0) (* (expt -1 sign) (expt 2 -126) fraction)) ; subnormal, no implicit leading 1
 
      (t (* (expt -1 sign)
            (expt 2 (- exponent 127))
@@ -437,7 +445,7 @@ where the first bit of the first byte should be the sign bit."
 
   (if (eq bit 1)
       (b-dec-or 128 dec)
-      (--> dec (b-dec-shl it 1) (b-dec-shr it 1))))
+    (--> dec (b-dec-shl it 1) (b-dec-shr it 1))))
 
 (provide 'b)
 

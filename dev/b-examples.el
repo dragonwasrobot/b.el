@@ -32,17 +32,20 @@
 
   ;; Dec <-> Bin
   (etd-examples b-dec-to-bin
-    (b-dec-to-bin 17) => '(0 0 0 1 0 0 0 1))
+    (b-dec-to-bin 17) => '(0 0 0 1 0 0 0 1)
+    (b-dec-to-bin 0) => '(0 0 0 0 0 0 0 0))
 
   (etd-examples b-bin-to-dec
     (b-bin-to-dec '(1 1 0 1)) => 13
-    (b-bin-to-dec '(1 0 1 0 1)) => 21)
+    (b-bin-to-dec '(1 0 1 0 1)) => 21
+    (b-bin-to-dec '(0 0 0 0 0 0 0 0)) => 0)
 
   ;; Hex <-> Bin
   (etd-examples b-hex-to-bin
     (b-hex-to-bin "0D") => '(0 0 0 0 1 1 0 1)
     (b-hex-to-bin "11") => '(0 0 0 1 0 0 0 1)
-    (b-hex-to-bin "118" 2) => '(0 0 0 0 0 0 0 1 0 0 0 1 1 0 0 0))
+    (b-hex-to-bin "118" 2) => '(0 0 0 0 0 0 0 1 0 0 0 1 1 0 0 0)
+    (b-hex-to-bin "00") => '(0 0 0 0 0 0 0 0))
 
   (etd-examples b-bin-to-hex
     (b-bin-to-hex '(0 0 1 0 1 0 0 0)) => "28"
@@ -76,7 +79,8 @@
     (b-dec-xor 17 84) => 69)
 
   (etd-examples b-dec-not
-    (b-dec-not 60) => 195)
+    (b-dec-not 60) => 195
+    (b-dec-not 0) => 255)
 
   (etd-examples b-hex-shl
     (b-hex-shl "0F" 4) => "F0"
@@ -121,7 +125,10 @@
   (etd-examples b-dec-parse-32bit-float
     (b-dec-parse-32bit-float '(62 32 0 0)) => 0.15625
     (b-dec-parse-32bit-float '(255 128 0 0)) => -1.0e+INF
-    (b-dec-parse-32bit-float '(127 176 16 0)) => 0.0e+NaN))
+    (b-dec-parse-32bit-float '(127 176 16 0)) => 0.0e+NaN
+    (b-dec-parse-32bit-float '(0 0 0 0)) => 0.0
+    (b-dec-parse-32bit-float '(128 0 0 0)) => -0.0
+    (b-dec-parse-32bit-float '(0 0 0 1)) => 1.401298464324817e-45))
 
 (etd-group "Misc"
   (etd-examples b-left-pad-bytes
