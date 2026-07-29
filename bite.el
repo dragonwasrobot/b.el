@@ -4,7 +4,7 @@
 
 ;; Author: Peter Urbak <peter@dragonwasrobot.com>
 ;; URL: https://github.com/dragonwasrobot/bite.el
-;; Version: 0.3.0
+;; Version: 0.2.0
 ;; Package-Requires: ((emacs "30.1") (dash "2.20"))
 ;; Keywords: lisp
 
